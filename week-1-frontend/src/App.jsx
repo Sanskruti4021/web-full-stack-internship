@@ -1,12 +1,39 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "./components/Header";
 import Card from "./components/Card";
 import Footer from "./components/Footer";
 import FeedbackForm from "./components/FeedbackForm";
+import UserCard from "./components/UserCard";
 
 function App() {
   const [search, setSearch] = useState("");
+
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+  async function fetchUsers() {
+    try {
+      const response = await fetch(
+        "https://jsonplaceholder.typicode.com/users"
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch users.");
+      }
+
+      const data = await response.json();
+      setUsers(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  fetchUsers();
+}, []);
 
   const projects = [
     {
@@ -33,6 +60,29 @@ function App() {
     <div className="min-h-screen bg-slate-50">
       <Header />
         <FeedbackForm />
+
+        {/* Users Section */}
+<section className="mt-16">
+  <h2 className="text-2xl font-bold text-slate-900 text-center mb-8">
+    Users from API
+  </h2>
+
+  {loading ? (
+    <p className="text-center text-slate-500">
+      Loading users...
+    </p>
+  ) : error ? (
+    <p className="text-center text-red-500">
+      {error}
+    </p>
+  ) : (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {users.map((user) => (
+        <UserCard key={user.id} user={user} />
+      ))}
+    </div>
+  )}
+</section>
       
 
       <main className="max-w-6xl mx-auto px-6 py-12">
